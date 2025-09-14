@@ -27,6 +27,7 @@ public class GlucoseDirectManager: CGMManager {
 
     // MARK: Public
 
+    public static let pluginIdentifier = "GlucoseDirectClient"
     public static let managerIdentifier = "GlucoseDirectClient"
     public static let localizedTitle = LocalizedString("Glucose Direct Client")
 
@@ -157,11 +158,11 @@ public class GlucoseDirectManager: CGMManager {
                     self.delegateQueue.async {
                         completion(.noData)
                     }
-                    
+
                     return
                 }
 
-                let startDate = self.delegate.call { (delegate) -> Date? in
+                let startDate = self.delegate.call { delegate -> Date? in
                     return delegate?.startDateToFilterNewData(for: self)?.addingTimeInterval(TimeInterval(seconds: 270))
                 }
 
@@ -169,18 +170,18 @@ public class GlucoseDirectManager: CGMManager {
                 let newGlucoseSamples = newGlucose.filter { $0.isStateValid }.map {
                     NewGlucoseSample(date: $0.startDate, quantity: $0.quantity, condition: nil, trend: $0.trendType, trendRate: $0.trendRate, isDisplayOnly: false, wasUserEntered: false, syncIdentifier: "\(Int($0.startDate.timeIntervalSince1970))", device: self.device)
                 }
-                
+
                 guard !newGlucoseSamples.isEmpty else {
                     self.delegateQueue.async {
                         completion(.noData)
                     }
-                    
+
                     return
                 }
 
                 self.latestGlucose = newGlucose.first
                 self.latestGlucoseSample = newGlucoseSamples.first
-                
+
                 self.delegateQueue.async {
                     completion(.newData(newGlucoseSamples))
                 }
